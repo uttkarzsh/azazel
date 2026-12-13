@@ -1,0 +1,68 @@
+[project]
+name = "azazel"
+version = "0.1.0"
+description = "A teammate that lives in a GitHub repo"
+readme = "README.md"
+authors = [{ name = "uttkarzsh" }]
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.168.0",
+  "httpx>=0.29.0",
+  "pydantic-settings>=2.16.4",
+  "pyjwt[crypto]>=2.15.1",
+  "redis>=8.2.0",
+  "uvicorn[standard]>=0.56.0",
+]
+
+[project.scripts]
+azazel = "azazel.cli:main"
+worker = "azazel.worker:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = ["fakeredis>=2.41.0", "pyright>=1.1.414", "pytest>=9.2.0", "ruff>=0.17.7"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+  "E",
+  "W",     # pycodestyle
+  "F",     # pyflakes: unused imports and variables
+  "I",     # import sorting
+  "B",     # bugbear: common bug patterns
+  "UP",    # pyupgrade: modern 3.12 syntax
+  "SIM",   # simplifications
+  "ASYNC", # blocking calls inside async functions
+  "S",     # bandit: security checks
+  "PT",    # pytest style
+  "RUF",   # ruff-specific checks
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+  "S101",
+  "S105",
+  "S106",
+  "S311",
+] # asserts and fake passwords are fine in tests
+"scripts/**" = ["S311"] # non-crypto random is fine in the seed script
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pyright]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+include = ["src"]
+venvPath = "."
+venv = ".venv"
