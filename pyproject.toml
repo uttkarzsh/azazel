@@ -53,7 +53,9 @@ select = [
   "S105",
   "S106",
   "S311",
-] # asserts and fake passwords are fine in tests
+  "S603",
+  "S607",
+] # asserts, fake passwords and running git are fine in tests
 "scripts/**" = ["S311"] # non-crypto random is fine in the seed script
 
 [tool.pytest.ini_options]
