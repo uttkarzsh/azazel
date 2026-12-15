@@ -68,6 +68,8 @@ def test_label_starts_a_triage():
     [
         ("/azazel", "triage", ""),
         ("  /Azazel triage\n", "triage", ""),
+        ("/azazel retry", "triage", ""),
+        ("/azazel retry with python 3.13?", "ask", "retry with python 3.13?"),
         ("/azazel why does this fail?", "ask", "why does this fail?"),
         ("/azazel\nwhich test?", "ask", "which test?"),
     ],

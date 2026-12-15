@@ -1,8 +1,10 @@
 import json
 import subprocess
+import time
 
 import pytest
 
+from azazel.tools import fs
 from azazel.tools.fs import Workspace, fs_tools
 from azazel.tools.git import git_tools
 from azazel.tools.registry import Registry, Tool, truncate
@@ -49,6 +51,14 @@ def test_search_code_in_a_directory_or_a_single_file(run):
     assert run("search_code", pattern="def ") == hit
     assert run("search_code", pattern="def ", path="textkit/roman.py") == hit
     assert run("search_code", pattern="nothing here") == "no matches"
+
+
+def test_slow_patterns_are_stopped(run, repo, monkeypatch):
+    monkeypatch.setattr(fs, "SEARCH_TIMEOUT_S", 0.2)
+    (repo / "a.txt").write_text(("a" * 60 + "!\n") * 3)
+    start = time.monotonic()
+    assert "took too long" in run("search_code", pattern="(a|aa)+$", path="a.txt")
+    assert time.monotonic() - start < 2
 
 
 def test_recent_commits(run):

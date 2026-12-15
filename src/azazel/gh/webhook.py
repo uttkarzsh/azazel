@@ -46,7 +46,8 @@ def parse_command(event: str, p: dict[str, Any]) -> Command | None:
         text = (p["comment"]["body"] or "").strip()
         if m := COMMAND.match(text):
             rest = text[m.end() :].strip()
-            mode, question = ("triage", "") if rest.lower() in ("", "triage") else ("ask", rest)
+            is_triage = rest.lower() in ("", "triage", "retry")
+            mode, question = ("triage", "") if is_triage else ("ask", rest)
     if mode is None:
         return None
 

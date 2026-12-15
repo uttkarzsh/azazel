@@ -1,5 +1,6 @@
 import asyncio
 import json
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Request
@@ -10,6 +11,8 @@ from azazel.gh.webhook import parse_command, verify_signature
 from azazel.jobs import Deps, run_task
 from azazel.llm import make_llm
 from azazel.store.db import Store
+
+logging.basicConfig(level=logging.INFO)
 
 
 @asynccontextmanager

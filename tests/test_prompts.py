@@ -1,6 +1,6 @@
 import pytest
 
-from azazel.agent.prompts import parse_labels, triage_task
+from azazel.agent.prompts import parse_labels, triage_task, trim_preamble
 
 
 @pytest.mark.parametrize(
@@ -30,3 +30,14 @@ def test_triage_task_fences_the_issue():
     task = triage_task("A title", "A body", 7)
     assert "#7" in task
     assert "<issue>\n<title>A title</title>\n<body>\nA body\n</body>\n</issue>" in task
+
+
+@pytest.mark.parametrize(
+    "heading", ["## Summary", "## **Summary**", "**Summary**", "**Summary:**", "**Summary**:"]
+)
+def test_preamble_is_trimmed(heading):
+    assert trim_preamble(f"Let me summarize.\n\n{heading} x") == f"{heading} x"
+
+
+def test_no_summary_section_keeps_everything():
+    assert trim_preamble("In summary, it breaks.") == "In summary, it breaks."

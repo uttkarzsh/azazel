@@ -1,11 +1,14 @@
-import re
+import time
 from pathlib import Path
+
+import regex
 
 from azazel.tools.registry import Tool, ToolError
 
 SKIP_DIRS = {".git", ".venv", "venv", "__pycache__", "node_modules", ".pytest_cache", ".ruff_cache"}
 MAX_LISTED = 500
 MAX_MATCHES = 100
+SEARCH_TIMEOUT_S = 5.0  # for a whole search_code call
 
 
 class Workspace:
@@ -61,12 +64,13 @@ def fs_tools(ws: Workspace) -> list[Tool]:
 
     def search_code(pattern: str, path: str = ".") -> str:
         try:
-            rx = re.compile(pattern)
-        except re.error as e:
+            rx = regex.compile(pattern)
+        except regex.error as e:
             raise ToolError(f"invalid regex: {e}") from e
         base = ws.resolve(path)
         if not base.exists():
             raise ToolError(f"{path!r} does not exist. Use list_files to see what exists.")
+        deadline = time.monotonic() + SEARCH_TIMEOUT_S
         hits: list[str] = []
         for p in [base] if base.is_file() else ws.walk(base):
             try:
@@ -74,7 +78,13 @@ def fs_tools(ws: Workspace) -> list[Tool]:
             except (UnicodeDecodeError, OSError):
                 continue  # skip binaries
             for n, line in enumerate(text.splitlines(), 1):
-                if rx.search(line):
+                # a pattern like (a+)+$ can take forever, and the issue text can ask for one
+                try:
+                    left = max(deadline - time.monotonic(), 0.001)
+                    found = rx.search(line, timeout=left)  # pyright: ignore[reportUnknownMemberType]
+                except TimeoutError as e:
+                    raise ToolError("search took too long; use a simpler pattern") from e
+                if found:
                     hits.append(f"{ws.rel(p)}:{n}: {line.strip()[:200]}")
                     if len(hits) >= MAX_MATCHES:
                         return "\n".join(hits) + "\n(stopped at 100 matches; narrow the pattern)"

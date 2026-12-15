@@ -66,6 +66,6 @@ def test_gives_up_after_max_attempts(sleeps):
 
 
 def test_other_errors_are_not_retried(sleeps):
-    with pytest.raises(httpx.HTTPStatusError, match="400"):
-        client_for(httpx.Response(400)).chat([], [])
+    with pytest.raises(httpx.HTTPStatusError, match="400 from the LLM API: bad tool schema"):
+        client_for(httpx.Response(400, text="bad tool schema")).chat([], [])
     assert sleeps == []

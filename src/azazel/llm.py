@@ -81,7 +81,9 @@ class LLMClient:
                 break
             time.sleep(_retry_wait(r, attempt))
             r = self._http.post("/chat/completions", json=body)
-        r.raise_for_status()
+        if r.is_error:  # raise_for_status() would drop the body, which says what went wrong
+            msg = f"{r.status_code} from the LLM API: {r.text[:500]}"
+            raise httpx.HTTPStatusError(msg, request=r.request, response=r)
         return self._parse(r.json())
 
     @staticmethod

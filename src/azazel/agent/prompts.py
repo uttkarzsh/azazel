@@ -1,3 +1,6 @@
+import re
+from typing import Any
+
 SYSTEM_PROMPT = """You are Azazel, an AI teammate that triages GitHub issues for one repository.
 You can read the code and search issues. You cannot change anything.
 
@@ -39,7 +42,7 @@ def followup_task(title: str, body: str, thread: list[tuple[str, str]], question
     )
 
 
-def initial_messages(task: str) -> list[dict[str, str]]:
+def initial_messages(task: str) -> list[dict[str, Any]]:
     return [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": task}]
 
 
@@ -57,3 +60,9 @@ def parse_labels(final: str) -> tuple[str, list[str]]:
         else:
             keep.append(line)
     return "\n".join(keep).strip(), [x for x in dict.fromkeys(labels) if x in LABELS]
+
+
+def trim_preamble(comment: str) -> str:
+    """Drop chatter such as "Now I have enough information" before the Summary section."""
+    m = re.search(r"^(#+\s*\**|\*\*)Summary\b", comment, re.M | re.I)
+    return comment[m.start() :] if m else comment

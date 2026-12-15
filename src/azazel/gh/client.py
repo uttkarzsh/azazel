@@ -76,9 +76,9 @@ class RepoClient:
         return r.json()
 
     def search_issues(self, query: str) -> list[dict[str, Any]]:
-        return self._get("/search/issues", q=f"repo:{self.repo} is:issue {query}", per_page=20)[
-            "items"
-        ]
+        # no colons: a "repo:other/name" in the query would search outside this repository
+        q = f"repo:{self.repo} is:issue {query.replace(':', ' ')}"
+        return self._get("/search/issues", q=q, per_page=20)["items"]
 
     def issue_comments(self, number: int) -> list[dict[str, Any]]:
         return self._get(f"/repos/{self.repo}/issues/{number}/comments", per_page=100)
