@@ -1,0 +1,11 @@
+title = "Extra columns when a name has a comma in it"
+body = """
+Some rows in my export come out with too many columns. This is one of them:
+
+    "Doe, Jane",42
+
+I get 3 values back instead of 2. Excel opens the same file without any problem.
+"""
+expect_labels = ["bug"]
+expect_files = ["textkit/csvlite.py"]
+duplicate_of = 0

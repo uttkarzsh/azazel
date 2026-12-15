@@ -1,0 +1,8 @@
+title = "Support days in durations"
+body = """
+Would be great if I could write "2d3h" instead of working out 51h myself. Right now it raises a
+ValueError. Our config files have a lot of multi-day timeouts.
+"""
+expect_labels = ["enhancement"]
+expect_files = ["textkit/durations.py"]
+duplicate_of = 0

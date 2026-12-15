@@ -1,0 +1,7 @@
+title = "Roman numerals look wrong"
+body = """
+to_roman(4) gives me 'IIII'. Pretty sure it should be 'IV'? Using latest main.
+"""
+expect_labels = ["bug"]
+expect_files = ["textkit/roman.py"]
+duplicate_of = 0

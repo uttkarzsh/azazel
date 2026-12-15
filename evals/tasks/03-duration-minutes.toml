@@ -1,0 +1,7 @@
+title = "parse_duration returns huge numbers"
+body = """
+Parsing "1h30m" gives me 111600 seconds, I expected 5400. "2h" on its own is fine.
+"""
+expect_labels = ["bug"]
+expect_files = ["textkit/durations.py"]
+duplicate_of = 0

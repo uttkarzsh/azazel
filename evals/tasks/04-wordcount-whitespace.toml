@@ -1,0 +1,8 @@
+title = "Word count way too low on real documents"
+body = """
+I ran count_words on a text file with one word per line, about 200 lines, and got 1.
+If I paste a normal sentence in, the count is right. Am I supposed to clean up the text first?
+"""
+expect_labels = ["bug"]
+expect_files = ["textkit/wordcount.py"]
+duplicate_of = 0

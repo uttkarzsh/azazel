@@ -1,0 +1,8 @@
+title = "9 and 40 are converted incorrectly"
+body = """
+I'm numbering book chapters with roman numerals. Chapter 9 shows up as VIIII and chapter 40 as XXXX.
+1 to 3 and 5 to 8 look right.
+"""
+expect_labels = ["bug", "duplicate"]
+expect_files = ["textkit/roman.py"]
+duplicate_of = 1

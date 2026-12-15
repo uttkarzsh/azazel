@@ -13,25 +13,20 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr = SecretStr("")
     llm_model: str = "set-me"
     llm_timeout_s: float = 120.0
-    llm_max_retries: int = 4
 
     # agent guardrails
-    max_steps: int = 25
-    max_run_tokens: int = 300_000
+    max_steps: int = 20
+    max_run_tokens: int = 200_000
     tool_output_chars: int = 8_000
-    context_soft_limit_chars: int = 120_000 
 
     # infra
     db_path: Path = Path("azazel.db")
     runs_dir: Path = Path("runs")
-    redis_url: str = "redis://localhost:6379/0"
-    sandbox_image: str = "azazel-sandbox:latest"
-    sandbox_timeout_s: int = 120
 
     # GitHub App
     github_app_id: str = ""
     github_private_key_path: Path = Path("azazel.private-key.pem")
-    github_webho
+    github_webhook_secret: SecretStr = SecretStr("")
 
 
 @lru_cache

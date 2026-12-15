@@ -1,0 +1,8 @@
+title = "é disappears from my slugs"
+body = """
+I'm making URLs from post titles and a post called "Café" ends up as "caf". I expected "cafe".
+Same thing with other accented letters, they just vanish. Plain English titles are fine.
+"""
+expect_labels = ["bug"]
+expect_files = ["textkit/slugify.py"]
+duplicate_of = 0

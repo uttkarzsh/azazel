@@ -1,0 +1,8 @@
+title = "What happens to emoji in slugs?"
+body = """
+Some of our post titles have emoji in them, like "🎉 Launch day". Does slugify handle those, or should
+I strip them out first? Nothing is broken, I just want to know what to expect before we switch to it.
+"""
+expect_labels = ["question"]
+expect_files = ["textkit/slugify.py"]
+duplicate_of = 0
