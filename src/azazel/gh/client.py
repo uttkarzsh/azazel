@@ -77,7 +77,8 @@ class RepoClient:
 
     def search_issues(self, query: str) -> list[dict[str, Any]]:
         # no colons: a "repo:other/name" in the query would search outside this repository
-        q = f"repo:{self.repo} is:issue {query.replace(':', ' ')}"
+        # title and body only: by default GitHub also matches comments, our own guesses included
+        q = f"repo:{self.repo} is:issue in:title,body {query.replace(':', ' ')}"
         return self._get("/search/issues", q=q, per_page=20)["items"]
 
     def issue_comments(self, number: int) -> list[dict[str, Any]]:

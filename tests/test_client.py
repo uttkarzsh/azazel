@@ -80,11 +80,14 @@ def test_search_is_limited_to_issues_in_this_repo():
     gh = RepoClient("tok", "me/repo")
     seen = mock(gh, lambda _: httpx.Response(200, json={"items": [{"number": 1}]}))
     assert gh.search_issues("roman") == [{"number": 1}]
-    assert seen[0].url.params["q"] == "repo:me/repo is:issue roman"
+    assert seen[0].url.params["q"] == "repo:me/repo is:issue in:title,body roman"
 
 
 def test_search_cannot_be_pointed_at_another_repo():
     gh = RepoClient("tok", "me/repo")
     seen = mock(gh, lambda _: httpx.Response(200, json={"items": []}))
     gh.search_issues("ValueError: bad repo:other/secret")
-    assert seen[0].url.params["q"] == "repo:me/repo is:issue ValueError  bad repo other/secret"
+    assert (
+        seen[0].url.params["q"]
+        == "repo:me/repo is:issue in:title,body ValueError  bad repo other/secret"
+    )
