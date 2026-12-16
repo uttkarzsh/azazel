@@ -7,9 +7,14 @@ from azazel.tools.issues import LocalIssues, issue_tools
 from azazel.tools.registry import Registry
 
 ISSUES = [
-    {"number": 1, "state": "open", "title": "Roman numerals look wrong", "body": "4 gives IIII"},
-    {"number": 2, "state": "closed", "title": "Slugs lose accents", "body": None},
-    {"number": 6, "state": "open", "title": "9 is wrong", "body": "roman numerals again"},
+    {
+        "number": 1,
+        "state": "open",
+        "title": "Roman numerals look wrong",
+        "body": "to_roman(4) gives IIII",
+    },
+    {"number": 2, "state": "closed", "title": "Café loses its accent", "body": None},
+    {"number": 6, "state": "open", "title": "9 is wrong", "body": "roman numerals up to 40"},
 ]
 
 
@@ -18,10 +23,20 @@ def runner(source, current=6):
     return lambda name, **args: registry.run(name, json.dumps(args), 8_000)
 
 
-def test_search_finds_other_issues_best_match_first():
-    run = runner(LocalIssues(ISSUES), current=2)
-    out = run("search_issues", query="roman numerals look")
-    assert out == "#1 [open] Roman numerals look wrong\n#6 [open] 9 is wrong"
+@pytest.mark.parametrize(
+    ("query", "found"),
+    [
+        ("roman", [1, 6]),
+        ("ROMAN numeral", [1, 6]),  # endings in the issue text are ignored...
+        ("romans", []),  # ...but not the ones in the query
+        ("roman numerals gives", [1]),  # every word must match
+        ("roman numerals gives kubernetes", []),
+        ("to_roman", [1]),  # a phrase: #6 has "to" and "roman", but not together
+        ("cafe", [2]),
+    ],
+)
+def test_local_search_behaves_like_github(query, found):
+    assert [i["number"] for i in LocalIssues(ISSUES).search_issues(query)] == found
 
 
 def test_search_leaves_out_the_current_issue():
@@ -32,8 +47,11 @@ def test_search_leaves_out_the_current_issue():
 
 def test_get_issue():
     run = runner(LocalIssues(ISSUES))
-    assert run("get_issue", number=1) == "#1 [open] Roman numerals look wrong\n\n4 gives IIII"
-    assert run("get_issue", number=2) == "#2 [closed] Slugs lose accents\n\n"
+    assert (
+        run("get_issue", number=1)
+        == "#1 [open] Roman numerals look wrong\n\nto_roman(4) gives IIII"
+    )
+    assert run("get_issue", number=2) == "#2 [closed] Café loses its accent\n\n"
 
 
 @pytest.mark.parametrize("number", [99, "1", "1/../../../user", None, True])

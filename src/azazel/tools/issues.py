@@ -1,3 +1,5 @@
+import re
+import unicodedata
 from typing import Any, Protocol
 
 import httpx
@@ -10,22 +12,43 @@ class IssueSource(Protocol):
     def get_issue(self, number: int) -> dict[str, Any]: ...
 
 
+def _words(text: str) -> list[str]:
+    folded = unicodedata.normalize("NFKD", text.lower()).encode("ascii", "ignore").decode()
+    return re.findall(r"[a-z0-9]+", folded)
+
+
 class LocalIssues:
-    """IssueSource for evals: naive keyword search over the issue files."""
+    """IssueSource for evals. Searches like GitHub does, so evals hit the same problems.
+
+    Every word of the query must match, so a longer query finds less. An issue word also
+    matches without its ending ("numerals" is found by "numeral", not the other way round),
+    and "to_roman" has to match as a phrase.
+    """
 
     def __init__(self, issues: list[dict[str, Any]]) -> None:
         self.issues = {i["number"]: i for i in issues}
+        self._text = {
+            n: [{w, re.sub(r"(s|ed|ing|ly)$", "", w)} for w in _words(f"{i['title']} {i['body']}")]
+            for n, i in self.issues.items()
+        }
 
     def search_issues(self, query: str) -> list[dict[str, Any]]:
-        words = {w for w in query.lower().split() if len(w) > 2}
-        scored = [
-            (sum(w in f"{i['title']} {i['body']}".lower() for w in words), i)
-            for i in self.issues.values()
+        phrases = [_words(part) for part in query.split()]
+        return [
+            self.issues[n]
+            for n, text in self._text.items()
+            if all(self._has(text, phrase) for phrase in phrases)
         ]
-        return [i for s, i in sorted(scored, key=lambda x: -x[0]) if s > 0]
 
     def get_issue(self, number: int) -> dict[str, Any]:
         return self.issues[number]
+
+    @staticmethod
+    def _has(text: list[set[str]], phrase: list[str]) -> bool:
+        return any(
+            all(word in forms for word, forms in zip(phrase, text[start:], strict=False))
+            for start in range(len(text) - len(phrase) + 1)
+        )
 
 
 def issue_tools(src: IssueSource, current: int) -> list[Tool]:

@@ -32,7 +32,7 @@ dev = [
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["src", "tests"]
+src = ["src", "tests", "evals"]
 
 [tool.ruff.lint]
 select = [
@@ -58,10 +58,12 @@ select = [
   "S603",
   "S607",
 ] # asserts, fake passwords and running git are fine in tests
+"evals/**" = ["S603"] # runs git on the playground
 "scripts/**" = ["S311", "S603", "S607"] # non-crypto random and running gh are fine in scripts
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["evals"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -69,6 +71,6 @@ quote-style = "double"
 [tool.pyright]
 pythonVersion = "3.12"
 typeCheckingMode = "strict"
-include = ["src"]
+include = ["src", "evals"]
 venvPath = "."
 venv = ".venv"
