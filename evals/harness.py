@@ -97,7 +97,7 @@ def run_trial(
         checks = dict.fromkeys(checks, False)
     return {
         "status": res.status,
-        "labels": labels,
+        "predicted": labels,  # "labels" is the pass/fail check below
         **checks,
         "steps": res.steps,
         "tokens": res.prompt_tokens + res.completion_tokens,

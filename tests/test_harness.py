@@ -95,6 +95,7 @@ def run(tmp_path, monkeypatch):
 def test_an_interrupted_run_continues_where_it_stopped(run, capsys):
     rows = run(FakeLLM(3))
     assert [(r["task"], r["trial"]) for r in rows] == [("01-a", 0), ("02-b", 0), ("01-a", 1)]
+    assert (rows[0]["predicted"], rows[0]["labels"]) == (["bug"], True)
     assert "1 trials left" in capsys.readouterr().out
 
     second = FakeLLM(9)
